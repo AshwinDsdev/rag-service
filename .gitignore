@@ -1,0 +1,14 @@
+# Environment variables
+.env
+.env.*
+
+# Data directory
+data/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
