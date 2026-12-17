@@ -1,0 +1,11 @@
+# Day 2 Spec — Pydantic v2 Schemas & AsyncGeminiClient Structured Outputs
+- `src/schemas.py`:
+  - `LLMRequest(BaseModel)`: `user_prompt` (non-empty after strip via `@field_validator`), `system_prompt: str | None = None`, `model: str | None = None`, `temperature: float = Field(0.2, ge=0.0, le=2.0)`, `max_tokens: int = Field(1024, gt=0, le=8192)`, `thinking_effort: Literal["low", "medium", "high"] | None = None`.
+  - `RAGAnswer(BaseModel)`: sample structured output with `answer: str` (non-empty), `citations: list[str]` (no blank items via `@field_validator`), `confidence: float = Field(ge=0.0, le=1.0)`.
+  - `StructuredLLMResponse(BaseModel, Generic[T])`: `data: T`, `model: str`, `prompt_tokens: int | None`, `completion_tokens: int | None`, `total_tokens: int | None`, `latency_ms: float`.
+- `src/llm_client.py`:
+  - Refactor into `AsyncGeminiClient` supporting `async with` (`__aenter__` / `__aexit__`) to reuse one `genai.Client` connection pool across concurrent calls. Remove import-time `load_dotenv()`.
+  - Implement `generate_structured(request: LLMRequest, response_schema: type[T]) -> StructuredLLMResponse[T]` using `response_mime_type="application/json"` and `response_schema=response_schema`, parsing via `response_schema.model_validate_json(response.text)`.
+- Errors & Verification:
+  - Keep `LLMConfigError` (missing API key) and `LLMRequestError(message, status_code)` (SDK/network errors). Let Pydantic `ValidationError` raise cleanly on invalid request fields or malformed/mismatched LLM JSON.
+  - Verify via `scripts/smoke_test.py`: (1) 1 live structured call returning a validated `RAGAnswer`, and (2) an invalid-JSON check confirming `ValidationError` is raised cleanly.

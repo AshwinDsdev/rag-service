@@ -31,7 +31,7 @@ class LLMRequest(BaseModel):
 class RAGAnswer(BaseModel):
     """Sample structured output schema for grounded RAG answers."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     answer: str
     citations: list[str]
