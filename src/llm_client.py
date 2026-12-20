@@ -359,6 +359,7 @@ class AsyncGeminiClient:
                     )
                     if not _is_retryable_status(exc.code):
                         raise err from exc
+                    err.__cause__ = exc
                     last_error = err
                 except httpx.HTTPStatusError as exc:
                     status_code = exc.response.status_code
@@ -368,6 +369,7 @@ class AsyncGeminiClient:
                     )
                     if not _is_retryable_status(status_code):
                         raise err from exc
+                    err.__cause__ = exc
                     last_error = err
                 except asyncio.TimeoutError as exc:
                     last_error = LLMRequestError(
